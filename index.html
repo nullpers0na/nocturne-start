@@ -74,7 +74,9 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
     image: 'runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404',
     cloud: 'SECURE',
     dataCenterIds: ['EU-RO-1'], // where the storage volume lives
-    gpu: { id: 'NVIDIA RTX PRO 4500 Blackwell', count: 1 },
+    // At least 60 GB of memory per GPU (some hosts give only 30 GB, and long videos run out) and a
+    // host new enough for the CUDA 13 build.
+    gpu: { id: 'NVIDIA RTX PRO 4500 Blackwell', count: 1, minRamPerGpu: 60, minCudaVersion: '13.0' },
     disk: 30,
     ports: ['3000/http'],
     entrypoint: ['/bin/bash', '-c'],
