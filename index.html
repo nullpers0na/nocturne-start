@@ -7,59 +7,142 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nocturne">
-<meta name="theme-color" content="#1a0f1f">
+<meta name="theme-color" content="#08080c">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nocturne</title>
 <style>
-:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--rose:#ff8fa3;--dusk:#8f7aa8;--soft:#d9cfe6}
-*{box-sizing:border-box;min-width:0}
+:root{
+  color-scheme:dark;
+  --bg:#08080c;--surface:#111118;--surface-2:#17171f;--field:#0b0b11;
+  --line:#24242f;--line-2:#33334a;
+  --text:#ececf3;--muted:#9a9ab0;--faint:#6c6c82;
+  --accent:#8f80ff;--accent-soft:rgba(143,128,255,.14);
+  --accent-grad:linear-gradient(135deg,#a898ff 0%,#7d6dff 50%,#5c4ced 100%);
+  --glow:0 8px 28px rgba(110,92,255,.32);
+  --moon:rgba(255,64,129,.5);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
-main{width:100%;max-width:440px;text-align:center}
-svg{width:min(40vw,160px);height:auto;display:block;margin:0 auto 16px}
-h1{font-weight:300;font-size:clamp(40px,11vw,56px);line-height:1.05;margin:0 0 22px}
-.status{min-height:3.2em;margin:0 0 18px;color:var(--soft);font-size:17px}
-.status small{display:block;color:var(--dusk);font-size:14px;margin-top:4px}
-a.go,button{display:block;width:100%;padding:18px 24px;min-height:44px;border-radius:14px;border:0;font:500 20px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
-a.go,button.main{background:var(--rose);color:#1a0f1f}
-button.ghost{background:transparent;color:var(--soft);border:1px solid #4a3654;font-size:17px;padding:12px 20px;margin-top:12px}
-a.go:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-form{text-align:left}
-label{display:block;color:var(--soft);margin-bottom:8px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #4a3654;background:#2a1a31;color:#fff;font-size:17px;margin-bottom:12px}
-p{color:var(--dusk);font-size:14px;margin:16px 0 0}
-p a,button.link{color:var(--soft)}
-button.link{background:none;border:0;padding:0;min-height:0;display:inline;width:auto;font:inherit;text-decoration:underline}
+html{background:var(--bg)}
+body{
+  margin:0;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(520px 340px at 50% 22%,rgba(255,64,129,.10),transparent 70%) no-repeat,
+    radial-gradient(900px 480px at 50% -180px,rgba(110,92,255,.20),transparent 70%) no-repeat,
+    var(--bg);
+  display:grid;place-items:center;
+  padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));
+}
+main{width:100%;max-width:400px;display:grid;gap:22px;text-align:center}
+#run{display:grid;gap:18px}
+
+/* Logo: the app icon's glowing crescent */
+.moon{width:min(36vw,132px);height:auto;display:block;margin:0 auto -4px;filter:drop-shadow(0 0 22px var(--moon));transition:filter .4s}
+.working .moon{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 36px rgba(255,64,129,.8))}}
+h1{
+  margin:0;font:italic 600 clamp(44px,13vw,58px)/1.05 Didot,"Bodoni 72","Playfair Display",Georgia,serif;letter-spacing:.01em;
+  background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 6px 6px;
+}
+
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--surface);
+  border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;text-align:left;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+/* Status */
+.status{min-height:3.4em;display:grid;gap:4px;align-content:center}
+.status span{font-size:18px;font-weight:600;letter-spacing:-.005em}
+.status small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* Progress: machine, Nocturne, ready */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.steps li{display:grid;gap:7px;color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.steps li::before{content:"";height:4px;border-radius:4px;background:var(--line-2)}
+.steps li.done{color:var(--muted)}
+.steps li.done::before{background:var(--accent-grad)}
+.steps li.active{color:var(--text)}
+.steps li.active::before{background:linear-gradient(90deg,var(--line-2) 0%,var(--accent) 50%,var(--line-2) 100%) 0 0/200% 100%;animation:sweep 1.4s linear infinite}
+@keyframes sweep{to{background-position:-200% 0}}
+
+/* Buttons */
+a.go,button{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:14px 20px;border-radius:14px;border:1px solid transparent;
+  font:650 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;cursor:pointer;text-decoration:none;color:var(--text);
+  transition:filter .15s,background .15s,transform .08s;
+}
+a.go,button.main{background:var(--accent-grad);color:#fff;box-shadow:var(--glow)}
+a.go:hover,button.main:hover{filter:brightness(1.08)}
+a.go:active,button:active{transform:scale(.98)}
+button.ghost{background:transparent;border-color:var(--line-2);color:var(--muted);min-height:46px;font-size:16px;font-weight:550}
+button.ghost:hover{background:var(--surface-2)}
+.actions{display:grid;gap:10px}
+.actions:not(:has(:not([hidden]))){display:none}
+a.go:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Key form */
+label{display:block;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:-6px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);color:var(--text);font-size:16px;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--faint)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.help{color:var(--muted);font-size:14px;margin:0}
+
+/* Footer */
+.foot{display:grid;gap:6px;color:var(--faint);font-size:13px}
+.foot p{margin:0}
+.price{text-wrap:balance}
+.price::before{content:"";display:inline-block;vertical-align:middle;margin:-2px 8px 0 0;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+button.link{background:none;border:0;padding:4px;min-height:0;display:inline;width:auto;font:inherit;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+button.link:hover{color:var(--text)}
+
 [hidden]{display:none!important}
 .dots::after{content:"";animation:d 1.2s steps(4) infinite}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:"…"}}
+@media (prefers-reduced-motion:reduce){
+  .dots::after{animation:none;content:"…"}
+  .working .moon,.steps li.active::before{animation:none}
+  .steps li.active::before{background:var(--accent)}
+}
 </style>
 </head>
 <body>
 <main>
-  <svg viewBox="0 0 200 200" aria-hidden="true">
-    <circle cx="100" cy="100" r="96" fill="#2a1a31"/>
-    <path d="M128 46a62 62 0 1 0 26 92A52 52 0 0 1 128 46z" fill="#ffe3e9"/>
-    <circle cx="58" cy="54" r="2.5" fill="#fff"/><circle cx="150" cy="70" r="1.8" fill="#fff"/><circle cx="44" cy="120" r="1.6" fill="#8f7aa8"/><circle cx="160" cy="150" r="2.2" fill="#ff8fa3"/>
+  <svg class="moon" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5c93"/><stop offset="1" stop-color="#cf1660"/></linearGradient>
+      <mask id="mm"><rect width="200" height="200" fill="#fff"/><circle cx="114" cy="88" r="40" fill="#000"/></mask>
+    </defs>
+    <circle cx="100" cy="100" r="64" fill="url(#mg)" mask="url(#mm)"/>
+    <circle cx="100" cy="100" r="64" fill="none" stroke="#ffa3c2" stroke-width="1.6" opacity=".75"/>
+    <circle cx="114" cy="88" r="40" fill="none" stroke="#ffa3c2" stroke-width="1.6" opacity=".75"/>
   </svg>
   <h1>Nocturne</h1>
 
-  <form id="setup" hidden>
+  <form id="setup" class="card" hidden>
     <label for="key">Runpod API key</label>
     <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here">
     <button type="submit" class="main">Save</button>
-    <p>Make one on runpod.io: Settings → API Keys → Create API Key, with Read / Write access. Copy it and paste it here. It's kept on this phone only.</p>
+    <p class="help">Make one on runpod.io: Settings → API Keys → Create API Key, with Read / Write access. Copy it and paste it here. It's kept on this phone only.</p>
   </form>
 
   <div id="run" hidden>
-    <div class="status" id="status" role="status" aria-live="polite"></div>
-    <a class="go" id="go" href="#" hidden>Open Nocturne</a>
-    <button type="button" class="main" id="start" hidden>Start Nocturne</button>
-    <button type="button" class="ghost" id="cancel" hidden>Cancel</button>
-    <p>Starting costs $0.72 an hour while it runs. It stops by itself after 30 minutes with nothing to do.</p>
-    <p><button type="button" class="link" id="forget">Change the Runpod key</button></p>
+    <div class="card">
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <ol class="steps" id="steps" hidden aria-hidden="true">
+        <li>Machine</li><li>Nocturne</li><li>Ready</li>
+      </ol>
+      <div class="actions">
+        <a class="go" id="go" href="#" hidden>Open Nocturne</a>
+        <button type="button" class="main" id="start" hidden>Start Nocturne</button>
+        <button type="button" class="ghost" id="cancel" hidden>Cancel</button>
+      </div>
+    </div>
+    <div class="foot">
+      <p class="price">$0.72 an hour while it runs · stops itself after 30 minutes idle</p>
+      <p><button type="button" class="link" id="forget">Change the Runpod key</button></p>
+    </div>
   </div>
 </main>
 <script>
@@ -104,12 +187,21 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
     const a = document.createElement('span');
     a.textContent = text;
     if (dots) a.className = 'dots';
+    document.body.classList.toggle('working', !!dots);
     statusEl.append(a);
     if (small) {
       const b = document.createElement('small');
       b.textContent = small;
       statusEl.append(b);
     }
+  }
+  // Progress bar: 0 hides it, 1 = starting the machine, 2 = Nocturne loading, 3 = ready.
+  function stage(n) {
+    const el = $('steps');
+    el.hidden = !n;
+    [...el.children].forEach((li, i) => {
+      li.className = i + 1 < n || n === 3 ? 'done' : i + 1 === n ? 'active' : '';
+    });
   }
   function buttons({ go, start, cancel }) {
     $('go').hidden = !go;
@@ -170,8 +262,10 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
     let backupUpSince = 0;
     while (Date.now() - t0 < READY_WAIT * 1000) {
       const s = Math.round((Date.now() - t0) / 1000);
+      stage(2);
       say('Machine is on. Nocturne is loading', `Usually about 2 minutes · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, true);
       if (await loads(APP)) {
+        stage(3);
         say('Nocturne is ready.', 'Opening it now…');
         buttons({ go: APP });
         go(APP);
@@ -181,6 +275,7 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
       if (await loads(backup)) {
         backupUpSince = backupUpSince || Date.now();
         if (Date.now() - backupUpSince > 45000) {
+          stage(3);
           say('Nocturne is ready on the machine’s own address.', 'The usual address isn’t answering, so this one opens instead.');
           buttons({ go: backup });
           go(backup);
@@ -204,10 +299,12 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
       // A stopped machine can't always restart (its computer fills up), so make a fresh one
       // and tidy the stopped ones away. Everything that matters is on the storage volume.
       for (const old of mine) {
+        stage(1);
         say('Tidying away the old stopped machine', '', true);
         try { await rp('DELETE', '/pods/' + encodeURIComponent(old.id)); } catch (e) { if (e instanceof KeyError) throw e; }
       }
       for (let i = 1; i <= TRIES; i++) {
+        stage(1);
         say('Starting a machine', i > 1 ? `No GPU was free, trying again (${i} of ${TRIES})` : '$0.72 an hour while it runs', true);
         try {
           const pod = await rp('POST', '/pods', SPEC);
@@ -219,6 +316,7 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
           const made = mine.find(alive);
           if (made) return await waitForApp(made.id);
           if (i === TRIES) {
+            stage(0);
             say('No GPU of this type is free right now.', 'Try again in a few minutes. (' + e.message + ')');
             return buttons({ start: 'Try again' });
           }
@@ -227,6 +325,7 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
       }
     } catch (e) {
       if (e instanceof KeyError) return showSetup('That key didn’t work. Paste a new one');
+      stage(0);
       say('Couldn’t reach Runpod.', e.message || 'Check your internet connection and try again.');
       buttons({ start: 'Try again' });
     } finally {
@@ -240,6 +339,7 @@ button.link{background:none;border:0;padding:0;min-height:0;display:inline;width
     $('setup').hidden = true;
     $('run').hidden = false;
     buttons({});
+    stage(0);
     say('Checking your machine', '', true);
     let mine;
     try {
