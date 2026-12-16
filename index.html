@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nocturne">
 <meta name="theme-color" content="#08080c">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nocturne</title>
 <style>
@@ -37,7 +39,7 @@ body{
 main{width:100%;max-width:400px;display:grid;gap:22px;text-align:center}
 #run{display:grid;gap:18px}
 
-/* Logo: the app icon's glowing crescent */
+/* Logo: a glowing crescent */
 .moon{width:min(36vw,132px);height:auto;display:block;margin:0 auto -4px;filter:drop-shadow(0 0 22px var(--moon));transition:filter .4s}
 .working .moon{animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{filter:drop-shadow(0 0 36px rgba(255,64,129,.8))}}
