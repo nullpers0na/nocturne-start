@@ -95,6 +95,10 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .foot{display:grid;gap:6px;color:var(--faint);font-size:13px}
 .foot p{margin:0}
 .price{text-wrap:balance}
+.balance{color:var(--muted);font-variant-numeric:tabular-nums;text-wrap:balance}
+.balance b{color:var(--text);font-weight:650}
+.balance.low b{color:#f5b759}
+.balance.out b{color:#ff6b6b}
 .price::before{content:"";display:inline-block;vertical-align:middle;margin:-2px 8px 0 0;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 button.link{background:none;border:0;padding:4px;min-height:0;display:inline;width:auto;font:inherit;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 button.link:hover{color:var(--text)}
@@ -142,6 +146,7 @@ button.link:hover{color:var(--text)}
       </div>
     </div>
     <div class="foot">
+      <p class="balance" id="balance" hidden></p>
       <p class="price">$0.72 an hour while it runs · stops itself after 30 minutes idle</p>
       <p><button type="button" class="link" id="forget">Change the Runpod key</button></p>
     </div>
@@ -237,6 +242,29 @@ button.link:hover{color:var(--text)}
       throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
     }
     return data;
+  }
+
+  // Runpod balance under the card. Never gets in the way: if it can't be read it stays hidden.
+  const PRICE = 0.72;
+  async function showBalance() {
+    const el = $('balance');
+    try {
+      const res = await fetch(API + '/billing/balance', { headers: { Authorization: 'Bearer ' + localStorage.getItem(KEY) } });
+      if (!res.ok) throw new Error();
+      const b = await res.json();
+      const amount = Number(b.balanceAmount);
+      if (!Number.isFinite(amount)) throw new Error();
+      const prepaid = b.billingMode !== 'POSTPAID';
+      const h = amount / PRICE;
+      const left = h < 1 ? 'under an hour' : 'about ' + (h < 10 ? Math.floor(h * 10) / 10 : Math.floor(h)) + ' hours';
+      const strong = document.createElement('b');
+      strong.textContent = '$' + amount.toFixed(2);
+      el.className = 'balance' + (prepaid && amount < 1 ? ' out' : prepaid && amount < 5 ? ' low' : '');
+      el.replaceChildren('Runpod balance ', strong, prepaid ? ' · ' + left + ' of Nocturne' : '');
+      el.hidden = false;
+    } catch {
+      el.hidden = true;
+    }
   }
 
   const DEAD = ['EXITED', 'ERROR', 'TERMINATED'];
@@ -343,6 +371,7 @@ button.link:hover{color:var(--text)}
     buttons({});
     stage(0);
     say('Checking your machine', '', true);
+    showBalance();
     let mine;
     try {
       mine = await pods();
