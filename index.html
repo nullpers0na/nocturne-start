@@ -167,7 +167,7 @@ button.link:hover{color:var(--text)}
     // At least 60 GB of memory per GPU (some hosts give only 30 GB, and long videos run out) and a
     // host new enough for the CUDA 13 build.
     gpu: { id: 'NVIDIA RTX PRO 4500 Blackwell', count: 1, minRamPerGpu: 60, minCudaVersion: '13.0' },
-    disk: 30,
+    disk: 120, // room for local copies of the models swapped between edit and video (scripts/model-cache.sh)
     ports: ['3000/http'],
     entrypoint: ['/bin/bash', '-c'],
     cmd: ['bash /workspace/private-gen-studio/scripts/start.sh --detach; exec /start.sh'],
