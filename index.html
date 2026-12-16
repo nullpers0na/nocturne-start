@@ -244,12 +244,19 @@ button.link:hover{color:var(--text)}
     return data;
   }
 
-  // Runpod balance under the card. Never gets in the way: if it can't be read it stays hidden.
+  // Runpod balance under the card. Never holds up starting: a refusal is said in one line, and
+  // anything else (Runpod busy, no signal) just leaves it out.
   const PRICE = 0.72;
   async function showBalance() {
     const el = $('balance');
     try {
       const res = await fetch(API + '/billing/balance', { headers: { Authorization: 'Bearer ' + localStorage.getItem(KEY) } });
+      if (res.status === 401 || res.status === 403) {
+        el.className = 'balance';
+        el.textContent = 'Balance not shown: Runpod says this key can’t read billing. A key with Read / Write access can.';
+        el.hidden = false;
+        return;
+      }
       if (!res.ok) throw new Error();
       const b = await res.json();
       const amount = Number(b.balanceAmount);
